@@ -1,17 +1,21 @@
 /// <reference types="vite/client" />
 
 import { mountKeyboard } from './keyboard';
+import { mountKnob } from './knob';
 import oscillatorWorkletUrl from './oscillators/oscillator-worklet.ts?worker&url';
 import { waveforms } from './oscillators/waveforms';
 import { A4_FREQUENCY_HZ } from './synthesis-constants';
 import { mountWaveformViews } from './waveform-views';
 import './styles/layout.css';
+import './styles/controls.css';
 
 const playButton = document.querySelector<HTMLButtonElement>('#play');
 const waveform = document.querySelector<HTMLSelectElement>('#waveform');
 const frequency = document.querySelector<HTMLInputElement>('#frequency');
 const frequencyValue =
   document.querySelector<HTMLOutputElement>('#frequency-value');
+const gain = document.querySelector<HTMLInputElement>('#gain');
+const gainValue = document.querySelector<HTMLOutputElement>('#gain-value');
 const status = document.querySelector<HTMLParagraphElement>('#status');
 const keyboard = document.querySelector<HTMLDivElement>('#keyboard');
 const keyboardStatus =
@@ -22,6 +26,8 @@ if (
   !waveform ||
   !frequency ||
   !frequencyValue ||
+  !gain ||
+  !gainValue ||
   !status ||
   !keyboard ||
   !keyboardStatus
@@ -30,7 +36,7 @@ if (
 }
 
 let audioContext: AudioContext | undefined;
-let output: AnalyserNode | undefined;
+let masterGain: GainNode | undefined;
 let workletReady: Promise<void> | undefined;
 let demoOscillator: AudioWorkletNode | undefined;
 let playing = false;
@@ -61,10 +67,13 @@ async function prepareAudio() {
       throw error;
     });
   await Promise.all([resume, workletReady]);
-  if (!output) {
-    output = context.createAnalyser();
-    output.connect(context.destination);
-    monitorOutput(output, context.sampleRate);
+  if (!masterGain) {
+    masterGain = context.createGain();
+    masterGain.gain.value = gain!.valueAsNumber / 100;
+    const analyser = context.createAnalyser();
+    masterGain.connect(analyser);
+    analyser.connect(context.destination);
+    monitorOutput(analyser, context.sampleRate);
   }
   return context;
 }
@@ -75,14 +84,16 @@ function createOscillator(context: AudioContext, pitch: number) {
     outputChannelCount: [1],
     parameterData: { frequency: pitch, waveform: waveform!.selectedIndex },
   });
-  node.connect(output ?? context.destination);
+  node.connect(masterGain!);
   oscillators.add(node);
   return node;
 }
 
 function setGain(node: AudioWorkletNode, level: number) {
-  const gain = node.parameters.get('gain')!;
-  const now = node.context.currentTime;
+  fadeGain(node.parameters.get('gain')!, node.context.currentTime, level);
+}
+
+function fadeGain(gain: AudioParam, now: number, level: number) {
   gain.cancelScheduledValues(now);
   gain.setTargetAtTime(level, now, 0.005);
   if (level === 0) {
@@ -91,7 +102,21 @@ function setGain(node: AudioWorkletNode, level: number) {
 }
 
 frequency.valueAsNumber = A4_FREQUENCY_HZ;
+mountKnob(frequency, 'hertz');
 frequencyValue.value = `${frequency.value} Hz`;
+
+mountKnob(gain, 'percent');
+gainValue.value = `${gain.value}%`;
+gain.addEventListener('input', () => {
+  gainValue.value = `${gain.value}%`;
+  if (masterGain) {
+    fadeGain(
+      masterGain.gain,
+      masterGain.context.currentTime,
+      gain.valueAsNumber / 100,
+    );
+  }
+});
 
 frequency.addEventListener('input', () => {
   frequencyValue.value = `${frequency.value} Hz`;
@@ -112,6 +137,10 @@ playButton.addEventListener('click', async () => {
     setGain(demoOscillator, playing ? 0 : 0.1);
     playing = !playing;
     playButton.textContent = playing ? 'Stop' : 'Start';
+    playButton.setAttribute(
+      'aria-label',
+      playing ? 'Stop oscillator' : 'Start oscillator',
+    );
     status.textContent = playing ? 'Playing' : '';
   } catch (error) {
     console.error(error);

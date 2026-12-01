@@ -3,52 +3,98 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111820" />
     <title>Synthesizer</title>
   </head>
   <body>
-    <main>
-      <button type="button" id="play">Start</button>
-      <p>
-        <label for="waveform">Waveform</label>
-        <select id="waveform"></select>
-      </p>
-      <p>
-        <label for="frequency">Frequency</label>
-        <input type="range" id="frequency" min="55" max="1760" />
-        <output id="frequency-value" for="frequency"></output>
-      </p>
-      <p id="status" role="status"></p>
-      <div class="waveforms">
-        <figure>
-          <figcaption>Oscillator waveform · One cycle</figcaption>
-          <canvas
-            id="waveform-preview"
-            width="640"
-            height="200"
-            role="img"
-            aria-label="One oscillator cycle"
-          ></canvas>
-        </figure>
-        <figure>
-          <figcaption>Live output · 10 ms</figcaption>
-          <canvas
-            id="oscilloscope"
-            width="640"
-            height="200"
-            role="img"
-            aria-label="Oscilloscope of the combined audio output"
-          ></canvas>
-        </figure>
+    <main class="workspace">
+      <div class="sound-controls">
+        <section aria-labelledby="oscillator-heading">
+          <header class="section-heading">
+            <h2 id="oscillator-heading">Oscillator</h2>
+            <div class="playback">
+              <p id="status" class="status" role="status"></p>
+              <button
+                type="button"
+                id="play"
+                class="play-button"
+                aria-label="Start oscillator"
+              >
+                Start
+              </button>
+            </div>
+          </header>
+          <div class="oscillator-controls">
+            <div class="control">
+              <label for="waveform">Waveform</label>
+              <select id="waveform"></select>
+            </div>
+            <div class="control">
+              <label for="frequency">Frequency</label>
+              <div class="knob-setting">
+                <div class="knob" title="Drag up or down to adjust frequency">
+                  <input type="range" id="frequency" min="55" max="1760" />
+                  <span class="knob-face" aria-hidden="true"></span>
+                </div>
+                <output id="frequency-value" for="frequency"></output>
+              </div>
+            </div>
+            <div class="control">
+              <label for="gain">Gain</label>
+              <div class="knob-setting">
+                <div class="knob" title="Drag up or down to adjust output gain">
+                  <input type="range" id="gain" min="0" max="100" value="100" />
+                  <span class="knob-face" aria-hidden="true"></span>
+                </div>
+                <output id="gain-value" for="gain"></output>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="waveforms">
+          <figure>
+            <figcaption class="section-heading">
+              <span>Waveform preview</span>
+              <span class="readout">1 cycle</span>
+            </figcaption>
+            <canvas
+              id="waveform-preview"
+              width="640"
+              height="272"
+              role="img"
+              aria-label="One oscillator cycle"
+            ></canvas>
+          </figure>
+          <figure>
+            <figcaption class="section-heading">
+              <span>Live output</span>
+              <span class="readout">10 ms</span>
+            </figcaption>
+            <canvas
+              id="oscilloscope"
+              width="640"
+              height="272"
+              role="img"
+              aria-label="Oscilloscope of the combined audio output"
+            ></canvas>
+          </figure>
+        </div>
       </div>
-      <div class="keyboard-dock">
-        <p id="keyboard-status" role="status"></p>
+
+      <section class="keyboard-dock" aria-labelledby="keyboard-heading">
+        <header class="section-heading">
+          <h2 id="keyboard-heading">Keyboard</h2>
+          <span class="readout">C4–C5</span>
+        </header>
+        <p id="keyboard-status" class="status" role="status"></p>
         <div
           id="keyboard"
           class="keyboard"
           role="group"
           aria-label="Piano keyboard"
         ></div>
-      </div>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

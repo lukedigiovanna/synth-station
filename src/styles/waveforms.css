@@ -1,24 +1,39 @@
 .waveforms {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  width: min(100%, 54rem);
-  margin-inline: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.waveforms figure + figure {
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--line);
 }
 
 .waveforms figure {
-  min-width: 0;
   margin: 0;
-}
-
-.waveforms figcaption {
-  margin-bottom: 0.5rem;
+  min-width: 0;
 }
 
 .waveforms canvas {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0.5rem;
-  background: #101c28;
+}
+
+@media (max-width: 36rem) {
+  .waveforms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .waveforms figure + figure {
+    padding: 0.75rem 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .waveforms canvas {
+    aspect-ratio: 3 / 1;
+  }
 }

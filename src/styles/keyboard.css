@@ -2,8 +2,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  width: min(100%, 36rem);
-  height: clamp(9rem, 32vw, 15rem);
+  height: clamp(8rem, 18vw, 12rem);
   touch-action: none;
   user-select: none;
 }
@@ -11,14 +10,21 @@
 .piano-key {
   display: grid;
   place-items: end center;
+  min-width: 0;
   padding: 0 0 0.65rem;
-  border: 1px solid #737373;
-  border-radius: 0 0 0.35rem 0.35rem;
-  background: #fff;
-  color: #171717;
-  font: inherit;
-  font-size: clamp(0.65rem, 2vw, 0.9rem);
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 0 0 4px 4px;
+  background: #e3e8e8;
+  color: #263440;
+  font:
+    500 clamp(0.6875rem, 2vw, 0.8125rem) ui-monospace,
+    monospace;
   cursor: pointer;
+}
+
+.piano-key:last-child {
+  border-right: 1px solid var(--line);
 }
 
 .piano-key--sharp {
@@ -29,16 +35,31 @@
   width: 8%;
   height: 61%;
   transform: translateX(-50%);
-  background: #202020;
-  color: #fff;
+  border: 1px solid var(--line);
+  background: #202e3a;
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .piano-key:hover {
+    background: #cddbe2;
+  }
+
+  .piano-key--sharp:hover {
+    background: #354858;
+  }
 }
 
 .piano-key.is-held {
-  background: #395bc3;
-  color: #fff;
+  background: #8ab3c6;
+  color: var(--background);
 }
 
 .piano-key:focus-visible {
-  outline: 3px solid #5276ef;
+  outline-color: #397083;
   outline-offset: -4px;
+}
+
+.piano-key--sharp:focus-visible {
+  outline-color: var(--accent);
 }

@@ -16,7 +16,7 @@ function drawWaveform(
 
   context.clearRect(0, 0, width, height);
   context.beginPath();
-  context.strokeStyle = '#354656';
+  context.strokeStyle = '#344351';
   context.lineWidth = 1;
   for (let division = 1; division < 10; division++) {
     const x = (division * width) / 10;
@@ -28,7 +28,7 @@ function drawWaveform(
   context.stroke();
 
   context.beginPath();
-  context.strokeStyle = '#80e3ca';
+  context.strokeStyle = '#e2eae9';
   context.lineWidth = 2;
   for (let index = 0; index < length; index++) {
     const x = (index * width) / (length - 1);
