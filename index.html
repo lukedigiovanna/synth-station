@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Synthesizer</title>
+  </head>
+  <body>
+    <main>
+      <h1>Synthesizer</h1>
+      <button type="button" id="play">Start</button>
+      <p>
+        <label for="frequency">Frequency</label>
+        <input type="range" id="frequency" min="55" max="1760" value="440" />
+        <output id="frequency-value" for="frequency">440 Hz</output>
+      </p>
+      <p id="status" role="status"></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
