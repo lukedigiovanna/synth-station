@@ -1,3 +1,5 @@
+import { A4_FREQUENCY_HZ, TAU } from './synthesis-constants';
+
 // The worklet runs in its own global scope. TypeScript's DOM library
 // does not declare the processor-side Web Audio API.
 declare const sampleRate: number;
@@ -7,12 +9,10 @@ declare function registerProcessor(
   processor: typeof AudioWorkletProcessor,
 ): void;
 
-const fullTurn = 2 * Math.PI;
-
 class SineOscillator extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
-      { name: 'frequency', defaultValue: 440 },
+      { name: 'frequency', defaultValue: A4_FREQUENCY_HZ },
       { name: 'gain', defaultValue: 0 },
     ];
   }
@@ -34,7 +34,7 @@ class SineOscillator extends AudioWorkletProcessor {
       const pitch = frequency[frequency.length === 1 ? 0 : index];
       const amplitude = gain[gain.length === 1 ? 0 : index];
       channel[index] = Math.sin(this.phase) * amplitude;
-      this.phase = (this.phase + (fullTurn * pitch) / sampleRate) % fullTurn;
+      this.phase = (this.phase + (TAU * pitch) / sampleRate) % TAU;
     }
 
     return true;
@@ -42,5 +42,3 @@ class SineOscillator extends AudioWorkletProcessor {
 }
 
 registerProcessor('sine-oscillator', SineOscillator);
-
-export {};

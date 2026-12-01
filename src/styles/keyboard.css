@@ -1,0 +1,44 @@
+.keyboard {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(100%, 36rem);
+  height: clamp(9rem, 32vw, 15rem);
+  touch-action: none;
+  user-select: none;
+}
+
+.piano-key {
+  display: grid;
+  place-items: end center;
+  padding: 0 0 0.65rem;
+  border: 1px solid #737373;
+  border-radius: 0 0 0.35rem 0.35rem;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-size: clamp(0.65rem, 2vw, 0.9rem);
+  cursor: pointer;
+}
+
+.piano-key--sharp {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: var(--key-position);
+  width: 8%;
+  height: 61%;
+  transform: translateX(-50%);
+  background: #202020;
+  color: #fff;
+}
+
+.piano-key.is-held {
+  background: #395bc3;
+  color: #fff;
+}
+
+.piano-key:focus-visible {
+  outline: 3px solid #5276ef;
+  outline-offset: -4px;
+}
