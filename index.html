@@ -7,21 +7,48 @@
   </head>
   <body>
     <main>
-      <h1>Synthesizer</h1>
-      <div
-        id="keyboard"
-        class="keyboard"
-        role="group"
-        aria-label="Piano keyboard"
-      ></div>
-      <p id="keyboard-status" role="status"></p>
       <button type="button" id="play">Start</button>
+      <p>
+        <label for="waveform">Waveform</label>
+        <select id="waveform"></select>
+      </p>
       <p>
         <label for="frequency">Frequency</label>
         <input type="range" id="frequency" min="55" max="1760" />
         <output id="frequency-value" for="frequency"></output>
       </p>
       <p id="status" role="status"></p>
+      <div class="waveforms">
+        <figure>
+          <figcaption>Oscillator waveform · One cycle</figcaption>
+          <canvas
+            id="waveform-preview"
+            width="640"
+            height="200"
+            role="img"
+            aria-label="One oscillator cycle"
+          ></canvas>
+        </figure>
+        <figure>
+          <figcaption>Live output · 10 ms</figcaption>
+          <canvas
+            id="oscilloscope"
+            width="640"
+            height="200"
+            role="img"
+            aria-label="Oscilloscope of the combined audio output"
+          ></canvas>
+        </figure>
+      </div>
+      <div class="keyboard-dock">
+        <p id="keyboard-status" role="status"></p>
+        <div
+          id="keyboard"
+          class="keyboard"
+          role="group"
+          aria-label="Piano keyboard"
+        ></div>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

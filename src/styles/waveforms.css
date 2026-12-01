@@ -1,0 +1,24 @@
+.waveforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  width: min(100%, 54rem);
+  margin-inline: auto;
+}
+
+.waveforms figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.waveforms figcaption {
+  margin-bottom: 0.5rem;
+}
+
+.waveforms canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  background: #101c28;
+}

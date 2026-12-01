@@ -1,10 +1,14 @@
 /// <reference types="vite/client" />
 
 import { mountKeyboard } from './keyboard';
-import sineWorkletUrl from './sine-worklet.ts?worker&url';
+import oscillatorWorkletUrl from './oscillators/oscillator-worklet.ts?worker&url';
+import { waveforms } from './oscillators/waveforms';
 import { A4_FREQUENCY_HZ } from './synthesis-constants';
+import { mountWaveformViews } from './waveform-views';
+import './styles/layout.css';
 
 const playButton = document.querySelector<HTMLButtonElement>('#play');
+const waveform = document.querySelector<HTMLSelectElement>('#waveform');
 const frequency = document.querySelector<HTMLInputElement>('#frequency');
 const frequencyValue =
   document.querySelector<HTMLOutputElement>('#frequency-value');
@@ -15,6 +19,7 @@ const keyboardStatus =
 
 if (
   !playButton ||
+  !waveform ||
   !frequency ||
   !frequencyValue ||
   !status ||
@@ -25,30 +30,53 @@ if (
 }
 
 let audioContext: AudioContext | undefined;
+let output: AnalyserNode | undefined;
 let workletReady: Promise<void> | undefined;
 let demoOscillator: AudioWorkletNode | undefined;
 let playing = false;
+const oscillators = new Set<AudioWorkletNode>();
+
+const { drawPreview, monitorOutput } = mountWaveformViews();
+
+for (const { label } of waveforms) {
+  waveform.add(new Option(label));
+}
+drawPreview(waveforms[waveform.selectedIndex]);
+
+waveform.addEventListener('change', () => {
+  const index = waveform.selectedIndex;
+  for (const oscillator of oscillators) {
+    oscillator.parameters.get('waveform')!.value = index;
+  }
+  drawPreview(waveforms[index]);
+});
 
 async function prepareAudio() {
   const context = (audioContext ??= new AudioContext());
   const resume = context.resume();
   workletReady ??= context.audioWorklet
-    .addModule(sineWorkletUrl)
+    .addModule(oscillatorWorkletUrl)
     .catch((error) => {
       workletReady = undefined;
       throw error;
     });
   await Promise.all([resume, workletReady]);
+  if (!output) {
+    output = context.createAnalyser();
+    output.connect(context.destination);
+    monitorOutput(output, context.sampleRate);
+  }
   return context;
 }
 
 function createOscillator(context: AudioContext, pitch: number) {
-  const node = new AudioWorkletNode(context, 'sine-oscillator', {
+  const node = new AudioWorkletNode(context, 'oscillator', {
     numberOfInputs: 0,
     outputChannelCount: [1],
-    parameterData: { frequency: pitch },
+    parameterData: { frequency: pitch, waveform: waveform!.selectedIndex },
   });
-  node.connect(context.destination);
+  node.connect(output ?? context.destination);
+  oscillators.add(node);
   return node;
 }
 
